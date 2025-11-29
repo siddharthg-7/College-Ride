@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Ride Share - Book Your Ride</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+        }
+
+        /* Top Navigation */
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo {
+            font-size: 32px;
+        }
+
+        .brand-name {
+            font-size: 20px;
+            font-weight: 700;
+            color: #0077FF;
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .nav-btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .nav-btn.primary {
+            background: #0077FF;
+            color: white;
+        }
+
+        .nav-btn.primary:hover {
+            background: #0066DD;
+        }
+
+        .nav-btn.secondary {
+            background: transparent;
+            color: #333;
+        }
+
+        /* Main Container */
+        .main-container {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            height: calc(100vh - 68px);
+        }
+
+        /* Left Panel - Booking */
+        .booking-panel {
+            background: white;
+            padding: 24px;
+            overflow-y: auto;
+        }
+
+        .panel-title {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 24px;
+            color: #333;
+        }
+
+        .location-inputs {
+            margin-bottom: 24px;
+        }
+
+        .location-input-group {
+            position: relative;
+            margin-bottom: 16px;
+        }
+
+        .location-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 20px;
+        }
+
+        .location-input {
+            width: 100%;
+            padding: 16px 16px 16px 48px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .location-input:focus {
+            outline: none;
+            border-color: #0077FF;
+            box-shadow: 0 0 0 3px rgba(0, 119, 255, 0.1);
+        }
+
+        .location-input::placeholder {
+            color: #999;
+        }
+
+        /* Time Selection */
+        .time-selection {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .time-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .time-btn.active {
+            border-color: #0077FF;
+            background: #E3F2FD;
+            color: #0077FF;
+        }
+
+        .time-btn:hover {
+            border-color: #0077FF;
+        }
+
+        /* Ride Options */
+        .ride-options {
+            margin-bottom: 24px;
+        }
+
+        .ride-option {
+            background: #f9f9f9;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .ride-option:hover {
+            border-color: #0077FF;
+            background: #f0f8ff;
+        }
+
+        .ride-option.selected {
+            border-color: #0077FF;
+            background: #E3F2FD;
+        }
+
+        .ride-info {
+            flex: 1;
+        }
+
+        .ride-type {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .ride-details-text {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .ride-price {
+            text-align: right;
+        }
+
+        .price-amount {
+            font-size: 24px;
+            font-weight: 700;
+            color: #0077FF;
+        }
+
+        .price-label {
+            font-size: 12px;
+            color: #999;
+        }
+
+        /* Book Button */
+        .book-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #0077FF, #0055CC);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .book-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(0, 119, 255, 0.3);
+        }
+
+        .book-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Right Panel - Map & Rides */
+        .map-panel {
+            background: #e8f4f8;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .map-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .map-icon {
+            font-size: 80px;
+            margin-bottom: 16px;
+        }
+
+        .map-text {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        /* Available Rides Overlay */
+        .rides-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-radius: 24px 24px 0 0;
+            padding: 24px;
+            max-height: 50%;
+            overflow-y: auto;
+            box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.1);
+        }
+
+        .overlay-header {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .ride-card {
+            background: #f9f9f9;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .ride-card:hover {
+            border-color: #0077FF;
+            background: #f0f8ff;
+            transform: translateX(4px);
+        }
+
+        .driver-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .driver-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+
+        .driver-info {
+            flex: 1;
+        }
+
+        .driver-name {
+            font-weight: 700;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .verified-icon {
+            color: #2196F3;
+            font-size: 16px;
+        }
+
+        .driver-meta {
+            font-size: 13px;
+            color: #666;
+        }
+
+        .rating {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-weight: 700;
+        }
+
+        .rating-star {
+            color: #FFC107;
+        }
+
+        .ride-route {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+        }
+
+        .route-text {
+            flex: 1;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .ride-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .ride-meta-info {
+            display: flex;
+            gap: 16px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .match-badge {
+            background: #4CAF50;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        /* Features Section */
+        .features-section {
+            padding: 60px 24px;
+            background: white;
+        }
+
+        .features-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 32px;
+        }
+
+        .feature-item {
+            text-align: center;
+        }
+
+        .feature-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .feature-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .feature-desc {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+
+            .map-panel {
+                display: none;
+            }
+
+            .navbar {
+                padding: 12px 16px;
+            }
+
+            .booking-panel {
+                padding: 16px;
+            }
+        }
+
+        /* Loading Animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, .3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #323232;
+            color: white;
+            padding: 16px 24px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            display: none;
+            z-index: 1000;
+        }
+
+        .toast.show {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+            }
+
+            to {
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="logo-section">
+            <div class="logo">🚗</div>
+            <div class="brand-name">College Ride Share</div>
+        </div>
+        <div class="nav-actions">
+            <button class="nav-btn secondary">My Rides</button>
+            <button class="nav-btn secondary">Wallet: ₹250</button>
+            <button class="nav-btn primary">Profile</button>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Left Panel - Booking Interface -->
+        <div class="booking-panel">
+            <h1 class="panel-title">Book a Ride 🎯</h1>
+
+            <!-- Location Inputs -->
+            <div class="location-inputs">
+                <div class="location-input-group">
+                    <span class="location-icon">🔵</span>
+                    <input type="text" class="location-input" id="pickup" placeholder="Enter pickup location"
+                        value="Kukatpally">
+                </div>
+                <div class="location-input-group">
+                    <span class="location-icon">🔴</span>
+                    <input type="text" class="location-input" id="destination" placeholder="Enter destination"
+                        value="VNRVJIET Campus">
+                </div>
+            </div>
+
+            <!-- Time Selection -->
+            <div class="time-selection">
+                <button class="time-btn active" onclick="selectTime('now')">
+                    <div>🕐 Now</div>
+                </button>
+                <button class="time-btn" onclick="selectTime('later')">
+                    <div>📅 Schedule</div>
+                </button>
+            </div>
+
+            <!-- Ride Options -->
+            <div class="ride-options">
+                <h3 style="margin-bottom: 16px; color: #666;">Choose your ride</h3>
+
+                <div class="ride-option selected" onclick="selectRide('shared')">
+                    <div class="ride-info">
+                        <div class="ride-type">
+                            🚗 Shared Ride
+                            <span
+                                style="background: #4CAF50; color: white; padding: 2px 8px; border-radius: 12px; font-size: 12px;">Recommended</span>
+                        </div>
+                        <div class="ride-details-text">Share with 2-3 students • 15 min</div>
+                    </div>
+                    <div class="ride-price">
+                        <div class="price-amount">₹25</div>
+                        <div class="price-label">per person</div>
+                    </div>
+                </div>
+
+                <div class="ride-option" onclick="selectRide('premium')">
+                    <div class="ride-info">
+                        <div class="ride-type">⭐ Premium Ride</div>
+                        <div class="ride-details-text">Comfortable car • 12 min</div>
+                    </div>
+                    <div class="ride-price">
+                        <div class="price-amount">₹45</div>
+                        <div class="price-label">per person</div>
+                    </div>
+                </div>
+
+                <div class="ride-option" onclick="selectRide('bike')">
+                    <div class="ride-info">
+                        <div class="ride-type">🏍️ Bike Pool</div>
+                        <div class="ride-details-text">Quick & eco-friendly • 8 min</div>
+                    </div>
+                    <div class="ride-price">
+                        <div class="price-amount">₹15</div>
+                        <div class="price-label">per person</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Book Button -->
+            <button class="book-btn" onclick="searchRides()">
+                Search Available Rides
+            </button>
+
+            <!-- Quick Stats -->
+            <div style="margin-top: 24px; padding: 16px; background: #f0f8ff; border-radius: 12px;">
+                <div style="font-size: 14px; color: #666; margin-bottom: 8px;">💰 You'll save ₹45 compared to solo ride
+                </div>
+                <div style="font-size: 14px; color: #666;">🌱 CO₂ saved: 2.5 kg</div>
+            </div>
+        </div>
+
+        <!-- Right Panel - Map & Available Rides -->
+        <div class="map-panel">
+            <div class="map-placeholder">
+                <div class="map-icon">🗺️</div>
+                <div class="map-text">Live Map View</div>
+                <div style="margin-top: 12px; opacity: 0.8;">Google Maps integration coming soon</div>
+            </div>
+
+            <!-- Available Rides Overlay -->
+            <div class="rides-overlay">
+                <div class="overlay-header">
+                    <span>Available Rides (3)</span>
+                    <span style="font-size: 14px; color: #666; font-weight: normal;">Sorted by match</span>
+                </div>
+
+                <!-- Ride Card 1 -->
+                <div class="ride-card" onclick="selectDriver(1)">
+                    <div class="driver-header">
+                        <div class="driver-avatar">👨</div>
+                        <div class="driver-info">
+                            <div class="driver-name">
+                                Rahul K.
+                                <span class="verified-icon">✓</span>
+                            </div>
+                            <div class="driver-meta">CSE 3rd Year • Honda City</div>
+                        </div>
+                        <div class="rating">
+                            <span class="rating-star">⭐</span>
+                            4.9
+                        </div>
+                    </div>
+                    <div class="ride-route">
+                        <span>📍</span>
+                        <span class="route-text">Kukatpally → VNRVJIET Campus</span>
+                        <span>🕐 8:15 AM</span>
+                    </div>
+                    <div class="ride-footer">
+                        <div class="ride-meta-info">
+                            <span>👥 2/4 seats</span>
+                            <span>💰 ₹30</span>
+                        </div>
+                        <div class="match-badge">92% Match</div>
+                    </div>
+                </div>
+
+                <!-- Ride Card 2 -->
+                <div class="ride-card" onclick="selectDriver(2)">
+                    <div class="driver-header">
+                        <div class="driver-avatar">👩</div>
+                        <div class="driver-info">
+                            <div class="driver-name">
+                                Priya S.
+                                <span class="verified-icon">✓</span>
+                            </div>
+                            <div class="driver-meta">ECE 4th Year • Hyundai i20</div>
+                        </div>
+                        <div class="rating">
+                            <span class="rating-star">⭐</span>
+                            4.8
+                        </div>
+                    </div>
+                    <div class="ride-route">
+                        <span>📍</span>
+                        <span class="route-text">JNTU → VNRVJIET Campus</span>
+                        <span>🕐 8:30 AM</span>
+                    </div>
+                    <div class="ride-footer">
+                        <div class="ride-meta-info">
+                            <span>👥 3/4 seats</span>
+                            <span>💰 ₹25</span>
+                        </div>
+                        <div class="match-badge">87% Match</div>
+                    </div>
+                </div>
+
+                <!-- Ride Card 3 -->
+                <div class="ride-card" onclick="selectDriver(3)">
+                    <div class="driver-header">
+                        <div class="driver-avatar">👨</div>
+                        <div class="driver-info">
+                            <div class="driver-name">
+                                Arjun M.
+                                <span class="verified-icon">✓</span>
+                            </div>
+                            <div class="driver-meta">Mechanical 2nd Year • Maruti Swift</div>
+                        </div>
+                        <div class="rating">
+                            <span class="rating-star">⭐</span>
+                            4.7
+                        </div>
+                    </div>
+                    <div class="ride-route">
+                        <span>📍</span>
+                        <span class="route-text">Miyapur → VNRVJIET Campus</span>
+                        <span>🕐 7:45 AM</span>
+                    </div>
+                    <div class="ride-footer">
+                        <div class="ride-meta-info">
+                            <span>👥 1/3 seats</span>
+                            <span>💰 ₹35</span>
+                        </div>
+                        <div class="match-badge">85% Match</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        let selectedRideType = 'shared';
+        let selectedTimeType = 'now';
+
+        function selectRide(type) {
+            selectedRideType = type;
+            document.querySelectorAll('.ride-option').forEach(el => {
+                el.classList.remove('selected');
+            });
+            event.target.closest('.ride-option').classList.add('selected');
+        }
+
+        function selectTime(type) {
+            selectedTimeType = type;
+            document.querySelectorAll('.time-btn').forEach(el => {
+                el.classList.remove('active');
+            });
+            event.target.closest('.time-btn').classList.add('active');
+        }
+
+        function searchRides() {
+            const pickup = document.getElementById('pickup').value;
+            const destination = document.getElementById('destination').value;
+
+            if (!pickup || !destination) {
+                showToast('Please enter both pickup and destination');
+                return;
+            }
+
+            showToast('🔍 Searching for best matches...');
+
+            // Simulate search
+            setTimeout(() => {
+                showToast('✅ Found 3 rides! Check the map panel');
+            }, 1500);
+        }
+
+        function selectDriver(id) {
+            showToast('📱 Opening driver details...');
+            setTimeout(() => {
+                if (confirm('Book this ride?\n\nDriver will be notified and you can chat with them.')) {
+                    showToast('🎉 Ride booked successfully! Driver will contact you soon.');
+                }
+            }, 500);
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Auto-update pickup location (simulated)
+        setTimeout(() => {
+            showToast('📍 Location detected: Kukatpally');
+        }, 1000);
+    </script>
+</body>
+
+</html>
